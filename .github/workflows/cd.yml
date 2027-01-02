@@ -8,10 +8,14 @@ jobs:
   deploy:
     name: Deploy
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
     
     steps:
       - name: Check out code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6 # gcp auth instructions say to use checkout@v7
 
       - name: Set up Go
         uses: actions/setup-go@v6
@@ -20,3 +24,10 @@ jobs:
       
       - name: Build the App
         run: scripts/buildprod.sh
+      
+      - name: Authenticate with GCP
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: notely-519600
+          workload_identity_provider: projects/942859283633/locations/global/workloadIdentityPools/github/providers/my-repo
+          service_account: cloud-run-deployer@notely-519600.iam.gserviceaccount.com
